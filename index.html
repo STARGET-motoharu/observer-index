@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <base href="./">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f7f4" />
+  <title>STARGET // OBSERVER INDEX</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page-frame" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="header-rail" aria-hidden="true">
+        <span>STARGET RESEARCH ARCHIVE</span>
+        <span>OBSERVATION SYSTEM / REV.01</span>
+        <span>TOKYO / JP</span>
+      </div>
+
+      <div class="header-main">
+        <div class="brand-block">
+          <div class="brand-index">OBSERVATION FILE // 001</div>
+          <div class="brand-top">OBSERVER<br>INDEX</div>
+          <div class="brand-sub">PIXEL CREATURES COLLECTION / LAB RECORD</div>
+        </div>
+
+        <div class="header-status">
+          <div class="status-box">
+            <span class="status-label">INDEX STATUS</span>
+            <strong id="observedCounter">00 / 00</strong>
+          </div>
+          <div class="status-box">
+            <span class="status-label">LATEST ENTRY</span>
+            <strong id="latestEntry">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="scan-rail" aria-hidden="true">
+        <span class="scan-label">LIVE ARCHIVE</span>
+        <span class="scan-track"><i></i></span>
+        <span class="scan-code">SYS. READY</span>
+      </div>
+    </header>
+
+    <main class="page-main">
+      <section class="hero-panel">
+        <div class="hero-copy">
+          <div class="panel-eyebrow">LAB OVERVIEW / ARCHIVE DIRECTORY</div>
+          <h1>Observer Archive</h1>
+          <p>
+            A catalog of observed entities recorded inside the STARGET archive.
+            Each entry is preserved as a minimal laboratory record with class,
+            status and identification data.
+          </p>
+        </div>
+        <div class="hero-metrics" aria-label="Archive class totals">
+          <div class="metric-card">
+            <span>01 / CREATOR</span>
+            <strong id="metricCreator">0</strong>
+          </div>
+          <div class="metric-card">
+            <span>02 / EMBLEM</span>
+            <strong id="metricEmblem">0</strong>
+          </div>
+          <div class="metric-card">
+            <span>03 / ORIGIN</span>
+            <strong id="metricOrigin">0</strong>
+          </div>
+          <div class="metric-card metric-special">
+            <span>04 / BD</span>
+            <strong id="metricBD">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="bd-top-section" aria-label="BD featured units">
+        <div class="section-head section-head-compact">
+          <div>
+            <div class="panel-eyebrow">BLACK DRAGON / SPECIAL ACCESS ZONE</div>
+            <h2>BD Special Section</h2>
+          </div>
+          <div class="result-count">TOP PRIORITY UNITS</div>
+        </div>
+        <div class="bd-section-copy">
+          BD units are treated as a dedicated priority archive. Their records are surfaced here first,
+          with expanded access and special display rules separate from the standard index.
+        </div>
+        <div class="bd-featured-grid" id="bdFeaturedGrid"></div>
+      </section>
+
+      <section class="toolbar" aria-label="Archive filters">
+        <div class="toolbar-group">
+          <label>CLASS / CATEGORY</label>
+          <div class="segmented" id="classFilters">
+            <button class="seg active" data-class="ALL">ALL</button>
+            <button class="seg" data-class="CREATOR">CREATOR</button>
+            <button class="seg" data-class="EMBLEM">EMBLEM</button>
+            <button class="seg" data-class="BD">BD</button>
+            <button class="seg" data-class="ORIGIN">ORIGIN</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <label>STATUS / STATE</label>
+          <div class="segmented" id="statusFilters">
+            <button class="seg active" data-status="ALL">ALL</button>
+            <button class="seg" data-status="OBSERVED">OBSERVED</button>
+            <button class="seg" data-status="UNOBSERVED">UNOBSERVED</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group compact">
+          <label>SORT / ORDER</label>
+          <select id="sortSelect">
+            <option value="ID">ID</option>
+            <option value="NAME">NAME</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group search">
+          <label>SEARCH / QUERY</label>
+          <input type="search" id="searchInput" placeholder="ID / Name / Creator" />
+        </div>
+      </section>
+
+      <section class="grid-section">
+        <div class="section-head">
+          <div>
+            <div class="panel-eyebrow">INDEX LIST / REGISTERED SUBJECTS</div>
+            <h2>Character Records</h2>
+          </div>
+          <div class="result-count" id="resultCount">0 RECORDS</div>
+        </div>
+
+        <div class="card-grid" id="cardGrid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>STARGET // OBSERVER INDEX</span>
+      <span>ARCHIVE INTERFACE / WHITE LAB EDITION</span>
+    </footer>
+  </div>
+
+  <div class="modal-wrap" id="detailModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Character record">
+      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
