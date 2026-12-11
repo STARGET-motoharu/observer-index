@@ -38,7 +38,7 @@ function isPartiallyOpenBD(entry){ return isBD(entry) && entry.status === "UNOBS
 function displayVisual(entry){
   if(entry.status === "UNOBSERVED"){
     if(entry.catalogManaged && entry.displayImage){
-      return `<div class="locked-silhouette"><img src="${entry.displayImage}" alt="" aria-hidden="true" /><span>404</span></div>`;
+      return `<div class="locked-silhouette"><img src="${entry.displayImage}" alt="" aria-hidden="true" /></div>`;
     }
     return placeholder("404");
   }
@@ -262,38 +262,14 @@ function buildSpecialDetail(entry){
     </div>
   `;
 }
+let detailEntryId = null;
 function openDetail(id){
   const entry = DATA.find(x => x.id === id);
   if(!entry) return;
+  detailEntryId = id;
   const locked = entry.status === "UNOBSERVED";
   modalCard.classList.toggle("bd-card", isBD(entry));
   modalCard.classList.toggle("object-mode", isObjectEntry(entry));
-
-  if(locked && isPartiallyOpenBD(entry)){
-    const detailVisual = displayVisual(entry);
-    const specialBand = `<div class="detail-special-band">${isObjectEntry(entry) ? 'BLACK DRAGON / OBSERVER OBJECT' : 'BLACK DRAGON / SPECIAL ACCESS'}</div>`;
-    const layoutClass = `detail-layout bd-mode ${isObjectEntry(entry) ? 'object-mode' : ''}`;
-    modalContent.innerHTML = `
-      <div class="${layoutClass}">
-        <div>
-          <div class="detail-visual bd-visual ${isObjectEntry(entry) ? 'object-visual' : ''}">${detailVisual}</div>
-        </div>
-        <div>
-          ${specialBand}
-          <div class="detail-head-id">${entry.id}</div>
-          <h3 class="detail-head-name locked-name">${lockedName()}</h3>
-          <div class="detail-pills">${classPill(entry.className)}${statusPill(entry.status)}</div>
-          ${buildSpecialDetail(entry)}
-          <div class="detail-info">${buildDetailRows(entry, lockedName(), entry.className)}</div>
-          
-          <div class="description-box"><span class="detail-key">Description</span><p>${lockedDescription()}</p></div>
-        </div>
-      </div>
-    `;
-    modalWrap.classList.add("open");
-    modalWrap.setAttribute("aria-hidden", "false");
-    return;
-  }
 
   if(locked){
     const specialBand = isBD(entry)
@@ -359,6 +335,7 @@ function openDetail(id){
   modalWrap.setAttribute("aria-hidden", "false");
 }
 function closeDetail(){
+  detailEntryId = null;
   modalCard.classList.remove("bd-card","object-mode");
   modalWrap.classList.remove("open");
   modalWrap.setAttribute("aria-hidden", "true");
@@ -407,6 +384,7 @@ async function refreshCatalog() {
       creator:"—",mbti:"—"
     }));
     if (!entries.length) return;
+    if (detailEntryId && !entries.some(entry => entry.id === detailEntryId)) closeDetail();
     DATA.splice(0, DATA.length, ...entries);
     lastCatalog = raw;
     countObserved(); updateMetrics(); renderBDSection(); render();
