@@ -998,3 +998,7 @@ input::placeholder{color:var(--faint)}
 .modal-card.bd-card .sprite-tab.active,.modal-card.bd-card .sprite-tab:hover{color:#fff}
 
 @media(max-width:680px){.bd-top-section{margin-left:-10px;margin-right:-10px;padding-left:18px;padding-right:18px}}
+
+.entry-card.is-bd .locked-silhouette img,
+.bd-feature-card .locked-silhouette img,
+.modal-card.bd-card .locked-silhouette img{filter:brightness(0) invert(1) !important;opacity:.26}

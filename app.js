@@ -270,7 +270,7 @@ function openDetail(id){
   modalCard.classList.toggle("object-mode", isObjectEntry(entry));
 
   if(locked && isPartiallyOpenBD(entry)){
-    const detailVisual = placeholder("404");
+    const detailVisual = displayVisual(entry);
     const specialBand = `<div class="detail-special-band">${isObjectEntry(entry) ? 'BLACK DRAGON / OBSERVER OBJECT' : 'BLACK DRAGON / SPECIAL ACCESS'}</div>`;
     const layoutClass = `detail-layout bd-mode ${isObjectEntry(entry) ? 'object-mode' : ''}`;
     modalContent.innerHTML = `
@@ -395,13 +395,15 @@ async function refreshCatalog() {
     if (raw === lastCatalog) return;
     const payload = JSON.parse(raw);
     if (payload.schemaVersion !== 1 || !Array.isArray(payload.entries)) return;
+    const publicImage = value => /^\.\/assets\/[a-f0-9]{32}\.png$/.test(value || "") ? value : "";
     const entries = payload.entries.filter(row => /^(?:(?:BD|C|E|O)-[0-9]{1,8}|LOCKED-[0-9]{1,6})$/.test(row.id) && ["BD","CREATOR","EMBLEM","ORIGIN"].includes(row.className)).map(row => ({
       id:row.id,
       name:escapeHTML(row.name),
       className:row.className,
       status:row.status === "OBSERVED" ? "OBSERVED" : "UNOBSERVED",
       description:escapeHTML(row.description),
-      displayImage:row.status === "OBSERVED" && /^\.\/assets\/[a-f0-9]{32}\.(?:png|jpg|webp)$/.test(row.displayImage || "") ? row.displayImage : "",
+      displayImage:publicImage(row.status === "OBSERVED" ? row.displayImage : row.silhouetteImage),
+      catalogManaged:row.status !== "OBSERVED" && !!publicImage(row.silhouetteImage),
       creator:"—",mbti:"—"
     }));
     if (!entries.length) return;
