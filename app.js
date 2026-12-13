@@ -78,11 +78,11 @@ function metaRows(entry){
 }
 function sortList(list){
   if(state.sort === "NAME") list.sort((a,b) => a.name.localeCompare(b.name, "ja"));
-  else list.sort((a,b) => a.id.localeCompare(b.id));
+  else list.sort((a,b) => compareCatalogOrder(a,b));
   return list;
 }
 function renderBDSection(){
-  const list = DATA.filter(isBD).sort((a,b) => a.id.localeCompare(b.id));
+  const list = DATA.filter(isBD).sort((a,b) => compareCatalogOrder(a,b));
   bdFeaturedGrid.innerHTML = list.map(entry => {
     const locked = entry.status === "UNOBSERVED";
     const objectClass = isObjectEntry(entry) ? ' bd-feature-card object-unit' : ' bd-feature-card';
@@ -243,7 +243,7 @@ function buildDetailRows(entry, shownName, shownClass, isLocked = false){
   if(entry.entityType) rows.push(`<div class="detail-row"><div class="detail-key">Type</div><div class="detail-value">${lockedVal(entry.entityType)}</div></div>`);
   if(entry.role) rows.push(`<div class="detail-row"><div class="detail-key">Role</div><div class="detail-value">${lockedVal(entry.role)}</div></div>`);
   if(entry.team) rows.push(`<div class="detail-row"><div class="detail-key">Team</div><div class="detail-value">${lockedVal(entry.team)}</div></div>`);
-  if(entry.mbti) rows.push(`<div class="detail-row"><div class="detail-key">MBTI</div><div class="detail-value">${lockedVal(entry.mbti)}</div></div>`);
+  if(!isLocked && entry.characterMbti) rows.push(`<div class="detail-row"><div class="detail-key">MBTI</div><div class="detail-value">${entry.characterMbti}</div></div>`);
   return rows.join("");
 }
 function buildSpecialDetail(entry){
@@ -364,6 +364,9 @@ render();
 
 
 let lastCatalog = "";
+function compareCatalogOrder(a,b) {
+  return a.catalogOrder - b.catalogOrder || a.id.localeCompare(b.id);
+}
 async function refreshCatalog() {
   try {
     const reply = await fetch("./catalog.json", {cache:"no-store"});
@@ -375,13 +378,15 @@ async function refreshCatalog() {
     const publicImage = value => /^\.\/assets\/[a-f0-9]{32}\.png$/.test(value || "") ? value : "";
     const entries = payload.entries.filter(row => /^(?:(?:BD|C|E|O)-[0-9]{1,8}|LOCKED-[0-9]{1,6})$/.test(row.id) && ["BD","CREATOR","EMBLEM","ORIGIN"].includes(row.className)).map(row => ({
       id:row.id,
-      name:escapeHTML(row.name),
+      name:row.status === "OBSERVED" ? escapeHTML(row.name) : "UNRELEASED",
+      catalogOrder:Number.isSafeInteger(row.catalogOrder) && row.catalogOrder >= 0 ? row.catalogOrder : Number.MAX_SAFE_INTEGER,
       className:row.className,
       status:row.status === "OBSERVED" ? "OBSERVED" : "UNOBSERVED",
-      description:escapeHTML(row.description),
+      description:row.status === "OBSERVED" ? escapeHTML(row.description) : "",
       displayImage:publicImage(row.status === "OBSERVED" ? row.displayImage : row.silhouetteImage),
       catalogManaged:row.status !== "OBSERVED" && !!publicImage(row.silhouetteImage),
-      creator:"—",mbti:"—"
+      creator:"—",mbti:"—",
+      characterMbti:row.status === "OBSERVED" && typeof row.mbti === "string" && row.mbti.length === 4 && /^[EI][NS][TF][JP]$/.test(row.mbti) ? row.mbti : ""
     }));
     if (!entries.length) return;
     if (detailEntryId && !entries.some(entry => entry.id === detailEntryId)) closeDetail();
