@@ -210,11 +210,11 @@ function render(){
   document.querySelectorAll(".entry-btn").forEach(btn => btn.addEventListener("click", () => openDetail(btn.dataset.id)));
 }
 function buildSpriteTabs(entry, isLocked){
-  if(!entry.sprites || isLocked) return "";
+  if(!entry.sprites || isLocked || Object.keys(entry.sprites).length < 2) return "";
   const spriteOrder = entry.spriteOrder || Object.keys(entry.sprites);
   const labels = entry.spriteLabels || {};
   const modeClass = isBD(entry) ? "sprite-tabs bd-sprite-tabs" : "sprite-tabs";
-  const tabs = spriteOrder.map((key, idx) => `<button class="sprite-tab ${idx === 0 ? "active" : ""}" data-sprite="${key}">${labels[key] || key.toUpperCase()}</button>`).join("");
+  const tabs = spriteOrder.map((key, idx) => `<button type="button" class="sprite-tab ${idx === 0 ? "active" : ""}" data-sprite="${key}" aria-pressed="${idx === 0}">${labels[key] || key.toUpperCase()}</button>`).join("");
   let note = "This entry includes multiple sprite states.";
   if(entry.className === "CREATOR" && entry.sourceImage) note = "This CREATOR entry includes multiple sprite states and source / master data.";
   if(isBD(entry) && isObjectEntry(entry)) note = "This BD object entry uses an observer-oriented layout and signal-based sprite set.";
@@ -307,6 +307,7 @@ function openDetail(id){
     <div class="${layoutClass}">
       <div>
         <div class="detail-visual ${isBD(entry) ? 'bd-visual' : ''} ${isObjectEntry(entry) ? 'object-visual' : ''}">${detailVisual}</div>
+        ${buildSpriteTabs(entry, false)}
         ${buildSourceBlock(entry)}
       </div>
       <div>
@@ -318,17 +319,19 @@ function openDetail(id){
         <div class="detail-info">${buildDetailRows(entry, entry.name, entry.className)}</div>
         
         <div class="description-box"><span class="detail-key">Description</span><p>${entry.description.replaceAll("\n", "<br>")}</p></div>
-        ${buildSpriteTabs(entry, false)}
       </div>
     </div>
   `;
   if(entry.sprites){
     const tabs = modalContent.querySelectorAll(".sprite-tab");
     const detailImg = modalContent.querySelector("#detailSpriteImage");
-    tabs.forEach(tab => tab.addEventListener("click", () => {
-      tabs.forEach(t => t.classList.remove("active"));
+    if(detailImg) tabs.forEach(tab => tab.addEventListener("click", () => {
+      const src=entry.sprites[tab.dataset.sprite];
+      if(!src) return;
+      tabs.forEach(t => { t.classList.remove("active"); t.setAttribute("aria-pressed","false"); });
       tab.classList.add("active");
-      detailImg.src = entry.sprites[tab.dataset.sprite];
+      tab.setAttribute("aria-pressed","true");
+      detailImg.src = src;
     }));
   }
   modalWrap.classList.add("open");
@@ -376,6 +379,17 @@ async function refreshCatalog() {
     const payload = JSON.parse(raw);
     if (payload.schemaVersion !== 1 || !Array.isArray(payload.entries)) return;
     const publicImage = value => /^\.\/assets\/[a-f0-9]{32}\.png$/.test(value || "") ? value : "";
+    function publicSprites(row) {
+      if(row.status!=="OBSERVED" || !row.sprites || typeof row.sprites!=="object") return null;
+      const normal=publicImage(row.sprites.normal), result={};
+      if(!normal || normal!==publicImage(row.displayImage)) return null;
+      result.normal=normal;
+      for(const key of ["jump","action"]){
+        const image=publicImage(row.sprites[key]);
+        if(image&&!Object.values(result).includes(image)) result[key]=image;
+      }
+      return Object.keys(result).length>1?result:null;
+    }
     const entries = payload.entries.filter(row => /^(?:(?:BD|C|E|O)-[0-9]{1,8}|LOCKED-[0-9]{1,6})$/.test(row.id) && ["BD","CREATOR","EMBLEM","ORIGIN"].includes(row.className)).map(row => ({
       id:row.id,
       name:row.status === "OBSERVED" ? escapeHTML(row.name) : "UNRELEASED",
@@ -385,6 +399,9 @@ async function refreshCatalog() {
       description:row.status === "OBSERVED" ? escapeHTML(row.description) : "",
       displayImage:publicImage(row.status === "OBSERVED" ? row.displayImage : row.silhouetteImage),
       catalogManaged:row.status !== "OBSERVED" && !!publicImage(row.silhouetteImage),
+      sprites:publicSprites(row),
+      spriteOrder:["normal","jump","action"].filter(key=>!!publicSprites(row)?.[key]),
+      spriteLabels:{normal:"NORMAL",jump:"JUMP",action:"ACTION"},
       creator:"—",mbti:"—",
       characterMbti:row.status === "OBSERVED" && typeof row.mbti === "string" && row.mbti.length === 4 && /^[EI][NS][TF][JP]$/.test(row.mbti) ? row.mbti : ""
     }));

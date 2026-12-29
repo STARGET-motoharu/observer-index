@@ -1002,3 +1002,11 @@ input::placeholder{color:var(--faint)}
 .entry-card.is-bd .locked-silhouette img,
 .bd-feature-card .locked-silhouette img,
 .modal-card.bd-card .locked-silhouette img{filter:brightness(0) invert(1) !important;opacity:.26}
+
+/* Public pose picker: thumb-sized targets beside the observed sprite only. */
+.sprite-tabs{display:flex;gap:0;margin:12px 0 0;padding:0;border:1px solid var(--line)}
+.sprite-tab{flex:1;min-width:0;min-height:44px;padding:8px 4px;font-size:10px;letter-spacing:.12em;border-bottom:2px solid transparent}
+.sprite-tab + .sprite-tab{border-left:1px solid var(--line)}
+.sprite-tab:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.sprite-tab.active{background:rgba(200,20,36,.07)}
+.modal-card.bd-card .sprite-tab+.sprite-tab{border-left-color:#343941}
