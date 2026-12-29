@@ -66,13 +66,13 @@ function metaRows(entry){
   const rows = [`<div class="meta-row"><div class="meta-key">Class</div><div class="meta-val">${entry.className}</div></div>`];
   if(entry.className === "CREATOR"){
     rows.push(`<div class="meta-row"><div class="meta-key">Creator</div><div class="meta-val">${entry.creator}</div></div>`);
-    rows.push(`<div class="meta-row"><div class="meta-key">MBTI</div><div class="meta-val">${entry.mbti}</div></div>`);
+    rows.push(`<div class="meta-row"><div class="meta-key">MBTI</div><div class="meta-val">${entry.mbti || "—"}</div></div>`);
   }
   if(entry.className === "BD"){
     if(entry.entityType) rows.push(`<div class="meta-row"><div class="meta-key">Type</div><div class="meta-val">${entry.entityType}</div></div>`);
     if(entry.role) rows.push(`<div class="meta-row"><div class="meta-key">Role</div><div class="meta-val">${entry.role}</div></div>`);
     if(entry.team) rows.push(`<div class="meta-row"><div class="meta-key">Team</div><div class="meta-val">${entry.team}</div></div>`);
-    if(entry.mbti) rows.push(`<div class="meta-row"><div class="meta-key">MBTI</div><div class="meta-val">${entry.mbti}</div></div>`);
+    if(entry.mbti) rows.push(`<div class="meta-row"><div class="meta-key">MBTI</div><div class="meta-val">${entry.mbti || "—"}</div></div>`);
   }
   return rows.join("");
 }
@@ -219,7 +219,7 @@ function buildSpriteTabs(entry, isLocked){
   if(entry.className === "CREATOR" && entry.sourceImage) note = "This CREATOR entry includes multiple sprite states and source / master data.";
   if(isBD(entry) && isObjectEntry(entry)) note = "This BD object entry uses an observer-oriented layout and signal-based sprite set.";
   else if(isBD(entry)) note = "This BD entry uses a dedicated special layout and an extended sprite set.";
-  return `<div class="${modeClass}">${tabs}</div><div class="note-box">${note}</div>`;
+  return `<div class="${modeClass}" aria-label="Pose selection">${tabs}</div>`;
 }
 function buildSourceBlock(entry){
   if(!entry.sourceImage || entry.status === "UNOBSERVED") return "";
@@ -295,6 +295,7 @@ function openDetail(id){
     `;
     modalWrap.classList.add("open");
     modalWrap.setAttribute("aria-hidden", "false");
+    modalCard.scrollTop = 0;
     return;
   }
 
@@ -336,6 +337,7 @@ function openDetail(id){
   }
   modalWrap.classList.add("open");
   modalWrap.setAttribute("aria-hidden", "false");
+    modalCard.scrollTop = 0;
 }
 function closeDetail(){
   detailEntryId = null;
@@ -402,8 +404,9 @@ async function refreshCatalog() {
       sprites:publicSprites(row),
       spriteOrder:["normal","jump","action"].filter(key=>!!publicSprites(row)?.[key]),
       spriteLabels:{normal:"NORMAL",jump:"JUMP",action:"ACTION"},
-      creator:"—",mbti:"—",
-      characterMbti:row.status === "OBSERVED" && typeof row.mbti === "string" && row.mbti.length === 4 && /^[EI][NS][TF][JP]$/.test(row.mbti) ? row.mbti : ""
+      creator:row.status === "OBSERVED" && row.className === "CREATOR" ? escapeHTML(row.name) : "",
+      mbti:row.status === "OBSERVED" && typeof row.mbti === "string" && /^[EI][NS][TF][JP]$/.test(row.mbti) ? row.mbti : "",
+      characterMbti:row.status === "OBSERVED" && typeof row.mbti === "string" && /^[EI][NS][TF][JP]$/.test(row.mbti) ? row.mbti : ""
     }));
     if (!entries.length) return;
     if (detailEntryId && !entries.some(entry => entry.id === detailEntryId)) closeDetail();
